@@ -12,7 +12,10 @@ builder.Services.AddDbContext<wedding_system_apiContext>(options =>
 
 builder.Services.AddScoped<IPresentInterface, PresentService>();
 
-// NOVO: lê a seção "MercadoPago" da configuração (User Secrets em desenvolvimento)
+// Serviço que cria pagamentos e preferências do Mercado Pago
+builder.Services.AddScoped<IPaymentInterface, PaymentService>();
+
+// Lê a seção "MercadoPago" da configuração (User Secrets em desenvolvimento)
 builder.Services.Configure<MercadoPagoSettings>(
     builder.Configuration.GetSection(MercadoPagoSettings.SectionName));
 
@@ -22,7 +25,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// NOVO: a API não sobe se o token do Mercado Pago não estiver configurado
+// A API não sobe se o token do Mercado Pago não estiver configurado
 var mercadoPagoSettings = app.Services.GetRequiredService<IOptions<MercadoPagoSettings>>().Value;
 if (string.IsNullOrWhiteSpace(mercadoPagoSettings.AccessToken))
 {
@@ -35,6 +38,12 @@ if (string.IsNullOrWhiteSpace(mercadoPagoSettings.AccessToken))
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // NOVO: tela interativa do Swagger, lendo o JSON gerado pelo MapOpenApi
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "v1");
+    });
 }
 
 app.UseHttpsRedirection();
