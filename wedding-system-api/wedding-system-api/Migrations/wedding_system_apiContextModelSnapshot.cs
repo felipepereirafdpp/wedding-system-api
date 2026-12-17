@@ -72,6 +72,9 @@ namespace wedding_system_api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("Available")
+                        .HasColumnType("bit");
+
                     b.Property<string>("DescriptionPresent")
                         .HasColumnType("nvarchar(max)");
 

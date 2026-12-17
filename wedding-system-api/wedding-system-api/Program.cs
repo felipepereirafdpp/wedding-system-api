@@ -19,6 +19,25 @@ builder.Services.AddScoped<IPaymentInterface, PaymentService>();
 builder.Services.Configure<MercadoPagoSettings>(
     builder.Configuration.GetSection(MercadoPagoSettings.SectionName));
 
+// CORS: libera o front-end a chamar a API
+// CORS: libera o front-end (e o Swagger aberto por outros endereços) a chamar a API
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:3000",   // React/Next
+                "http://localhost:5173",   // Vite
+                "http://localhost:4200",   // Angular
+                "https://localhost:7147",  // Swagger local (https)
+                "http://localhost:5033",   // Swagger local (http)
+                "https://tttzjnjz-7147.brs.devtunnels.ms", // Swagger pelo túnel
+                "https://thaisejosehenrique.com.br")       // Site em produção
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -35,20 +54,22 @@ if (string.IsNullOrWhiteSpace(mercadoPagoSettings.AccessToken))
 }
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
+// Swagger ativo também em produção (sem o if IsDevelopment)
+app.MapOpenApi();
 
-    // NOVO: tela interativa do Swagger, lendo o JSON gerado pelo MapOpenApi
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "v1");
-    });
-}
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/openapi/v1.json", "v1");
+});
 
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+
+app.UseRouting();
+
+// Precisa vir depois do UseRouting e antes do UseAuthorization
+app.UseCors("FrontendPolicy");
 
 app.UseAuthorization();
 
