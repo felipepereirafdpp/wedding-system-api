@@ -7,5 +7,6 @@
         public decimal PricePresent { get; set; }
         public string DescriptionPresent { get; set; }
         public string? UrlFoto { get; set; }
+        public bool Available { get; set; }
     }
 }

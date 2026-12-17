@@ -15,9 +15,16 @@ namespace wedding_system_api.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<PresentResponseDto>> GetAllAsync()
+        public async Task<IEnumerable<PresentResponseDto>> GetAllAsync(bool? available = null)
         {
-            var presents = await _context.presentsModel.ToListAsync();
+            var query = _context.presentsModel.AsQueryable();
+
+            if (available.HasValue)
+            {
+                query = query.Where(p => p.Available == available.Value);
+            }
+
+            var presents = await query.ToListAsync();
             return presents.Select(ToResponseDto);
         }
 
@@ -67,7 +74,8 @@ namespace wedding_system_api.Services
                 NamePresent = createPresentDto.NamePresent,
                 PricePresent = createPresentDto.PricePresent,
                 DescriptionPresent = createPresentDto.DescriptionPresent,
-                UrlFoto = urlFoto
+                UrlFoto = urlFoto,
+                Available = true
             };
 
             _context.presentsModel.Add(present);
@@ -129,7 +137,8 @@ namespace wedding_system_api.Services
                 NamePresent = present.NamePresent,
                 PricePresent = present.PricePresent,
                 DescriptionPresent = present.DescriptionPresent,
-                UrlFoto = present.UrlFoto
+                UrlFoto = present.UrlFoto,
+                Available = present.Available
             };
         }
     }

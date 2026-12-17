@@ -58,11 +58,11 @@ namespace wedding_system_api.Constructs
 
         // POST: api/presents
         [HttpPost]
-        public async Task<ActionResult<PresentResponseDto>> PostpresentsModel([FromForm] CreatePresentDto createPresentDto)
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<PresentResponseDto>> Create([FromForm] CreatePresentDto dto)
         {
-            var criado = await _presentService.CreateAsync(createPresentDto);
-
-            return CreatedAtAction("GetpresentsModel", new { id = criado.Id }, criado);
+            var result = await _presentService.CreateAsync(dto);
+            return Ok(result);
         }
 
         // DELETE: api/presents/5
